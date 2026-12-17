@@ -1,0 +1,149 @@
+{
+  "surfaces": [
+    {
+      "name": "Bow",
+      "alpha": 1.0,
+      "doubleSided": false
+    },
+    {
+      "name": "Coat",
+      "alpha": 1.0,
+      "doubleSided": false
+    },
+    {
+      "name": "Coat_Metal1",
+      "alpha": 1.0,
+      "doubleSided": false
+    },
+    {
+      "name": "Coat_Metal2",
+      "alpha": 1.0,
+      "doubleSided": false
+    },
+    {
+      "name": "Coat_ura",
+      "alpha": 1.0,
+      "doubleSided": false
+    },
+    {
+      "name": "Eye",
+      "alpha": 1.0,
+      "doubleSided": false
+    },
+    {
+      "name": "Eye_hi",
+      "alpha": 1.0,
+      "doubleSided": false
+    },
+    {
+      "name": "Face",
+      "alpha": 1.0,
+      "doubleSided": false
+    },
+    {
+      "name": "Face_EdgeOFF1",
+      "alpha": 1.0,
+      "doubleSided": false
+    },
+    {
+      "name": "Face_Mouth",
+      "alpha": 1.0,
+      "doubleSided": false
+    },
+    {
+      "name": "Face_parts",
+      "alpha": 1.0,
+      "doubleSided": false
+    },
+    {
+      "name": "Feather",
+      "alpha": 1.0,
+      "doubleSided": false
+    },
+    {
+      "name": "Glove",
+      "alpha": 1.0,
+      "doubleSided": false
+    },
+    {
+      "name": "Hair_Back",
+      "alpha": 1.0,
+      "doubleSided": false
+    },
+    {
+      "name": "Hair_Front",
+      "alpha": 1.0,
+      "doubleSided": false
+    },
+    {
+      "name": "Hair_Side",
+      "alpha": 1.0,
+      "doubleSided": false
+    },
+    {
+      "name": "Halo",
+      "alpha": 1.0,
+      "doubleSided": false
+    },
+    {
+      "name": "Hand",
+      "alpha": 0.0,
+      "doubleSided": false
+    },
+    {
+      "name": "High_heels",
+      "alpha": 1.0,
+      "doubleSided": false
+    },
+    {
+      "name": "Horn",
+      "alpha": 1.0,
+      "doubleSided": false
+    },
+    {
+      "name": "Horn_Meltal",
+      "alpha": 1.0,
+      "doubleSided": false
+    },
+    {
+      "name": "Metal1",
+      "alpha": 1.0,
+      "doubleSided": false
+    },
+    {
+      "name": "Morph_parts",
+      "alpha": 1.0,
+      "doubleSided": true
+    },
+    {
+      "name": "Pants",
+      "alpha": 1.0,
+      "doubleSided": false
+    },
+    {
+      "name": "Shirt",
+      "alpha": 1.0,
+      "doubleSided": false
+    },
+    {
+      "name": "Skin",
+      "alpha": 1.0,
+      "doubleSided": false
+    },
+    {
+      "name": "Skirts",
+      "alpha": 1.0,
+      "doubleSided": false
+    },
+    {
+      "name": "tere",
+      "alpha": 0.0,
+      "doubleSided": false
+    },
+    {
+      "name": "tere_red",
+      "alpha": 0.0,
+      "doubleSided": false
+    }
+  ]
+}
