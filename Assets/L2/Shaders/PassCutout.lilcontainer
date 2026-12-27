@@ -1,0 +1,15 @@
+Shader "Hidden/Artistic/L2/PassCutout"
+{
+    Properties
+    {
+        lilProperties "Default"
+        lilProperties "DefaultCutout"
+        lilProperties "Artistic.lilblock"
+    }
+    HLSLINCLUDE
+        #define LIL_RENDER 1
+        #include "Assets/L2/Shaders/LightingInput.hlsl"
+    ENDHLSL
+    lilSubShaderInsert "ArtisticHooks.hlsl"
+    lilSubShaderURP "Default"
+}

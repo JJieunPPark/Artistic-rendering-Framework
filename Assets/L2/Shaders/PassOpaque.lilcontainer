@@ -1,0 +1,15 @@
+Shader "Hidden/Artistic/L2/PassOpaque"
+{
+    Properties
+    {
+        lilProperties "Default"
+        lilProperties "DefaultOpaque"
+        lilProperties "Artistic.lilblock"
+    }
+    HLSLINCLUDE
+        #define LIL_RENDER 0
+        #include "Assets/L2/Shaders/LightingInput.hlsl"
+    ENDHLSL
+    lilSubShaderInsert "ArtisticHooks.hlsl"
+    lilSubShaderURP "Default"
+}

@@ -1,0 +1,60 @@
+using UnityEditor;
+using UnityEngine;
+
+public sealed class ArtisticLightingInspector : ShaderGUI
+{
+    bool direct = true;
+    bool form = true;
+    bool original;
+    readonly lilToon.lilToonInspector toon = new lilToon.lilToonInspector();
+
+    public override void OnGUI(MaterialEditor editor, MaterialProperty[] properties)
+    {
+        void Draw(string property)
+        {
+            var item = FindProperty(property, properties);
+            editor.ShaderProperty(item, item.displayName);
+        }
+
+        void Layer(string prefix, string title, ref bool expanded)
+        {
+            expanded = EditorGUILayout.BeginFoldoutHeaderGroup(expanded, title);
+            if (expanded)
+            {
+                using (new EditorGUI.IndentLevelScope())
+                {
+                    Draw(prefix + "Enabled");
+                    Draw(prefix + "Color");
+                    Draw(prefix + "Intensity");
+                    if (prefix == "_Form")
+                    {
+                        Draw("_FormThreshold");
+                        Draw("_FormSoftness");
+                    }
+                    Draw(prefix + "Influence");
+                    Draw(prefix + "Opacity");
+                    Draw(prefix + "Blend");
+                }
+            }
+            EditorGUILayout.EndFoldoutHeaderGroup();
+        }
+
+        EditorGUILayout.LabelField("Artistic Lighting", EditorStyles.boldLabel);
+        var sun = RenderSettings.sun;
+        if (sun && !sun.gameObject.activeSelf && sun.gameObject.scene.path == "Assets/L2/Scenes/AruLighting.unity")
+        {
+            EditorGUILayout.HelpBox("The baseline directional light is inactive. Enable it to preview the masks.", MessageType.Info);
+            if (GUILayout.Button("Enable White Directional Light"))
+            {
+                Undo.RecordObject(sun.gameObject, "Enable White Directional Light");
+                sun.gameObject.SetActive(true);
+                SceneView.RepaintAll();
+            }
+        }
+        Draw("_ArtView");
+        Layer("_Direct", "Direct Light", ref direct);
+        Layer("_Form", "Form Shadow", ref form);
+        original = EditorGUILayout.Foldout(original, "lilToon", true);
+        if (original) toon.OnGUI(editor, properties);
+    }
+}

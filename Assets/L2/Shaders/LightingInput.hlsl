@@ -1,0 +1,7 @@
+#ifndef ARTISTIC_INPUT
+#define ARTISTIC_INPUT
+#define LIL_CUSTOM_PROPERTIES \
+    float4 _DirectColor, _FormColor; \
+    float _ArtView, _DirectEnabled, _DirectIntensity, _DirectInfluence, _DirectOpacity, _DirectBlend; \
+    float _FormEnabled, _FormIntensity, _FormThreshold, _FormSoftness, _FormInfluence, _FormOpacity, _FormBlend;
+#endif

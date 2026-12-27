@@ -1,0 +1,14 @@
+Shader "Artistic/L2/lilToonCutout"
+{
+    Properties
+    {
+        lilProperties "Default"
+        lilProperties "DefaultCutout"
+        lilProperties "Artistic.lilblock"
+    }
+    lilPassShaderName "Hidden/Artistic/L2/PassCutout"
+    lilSubShaderTags { "RenderType"="TransparentCutout" "Queue"="AlphaTest" }
+    lilSubShaderURP "DefaultUsePass"
+    CustomEditor "ArtisticLightingInspector"
+}
+ 

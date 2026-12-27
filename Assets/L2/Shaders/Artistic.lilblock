@@ -1,0 +1,15 @@
+[Enum(Original Rendering,0,Direct Light Mask,1,Form Shadow Mask,2,Final Composite,3)] _ArtView ("View", Float) = 3
+[ToggleUI] _DirectEnabled ("Enabled", Float) = 0
+[HDR] _DirectColor ("Color", Color) = (1,1,1,1)
+_DirectIntensity ("Intensity", Range(0,4)) = 1
+_DirectInfluence ("Light Influence", Range(0,1)) = 1
+_DirectOpacity ("Opacity", Range(0,1)) = 1
+[Enum(Multiply,0,Add,1,Screen,2)] _DirectBlend ("Blend Mode", Float) = 0
+[ToggleUI] _FormEnabled ("Enabled", Float) = 0
+[HDR] _FormColor ("Color", Color) = (0.75,0.75,0.75,1)
+_FormIntensity ("Intensity", Range(0,4)) = 1
+_FormThreshold ("Threshold", Range(-1,1)) = 0
+_FormSoftness ("Softness", Range(0,1)) = 0.08
+_FormInfluence ("Light Influence", Range(0,1)) = 0
+_FormOpacity ("Opacity", Range(0,1)) = 1
+[Enum(Multiply,0,Add,1,Screen,2)] _FormBlend ("Blend Mode", Float) = 0
