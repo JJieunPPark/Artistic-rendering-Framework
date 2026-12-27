@@ -10,18 +10,20 @@ namespace Artistic.L2
 {
     public sealed class ArtisticLightingWindow : EditorWindow
     {
+        const string CastScene = "Assets/L2/Scenes/AruCastShadow.unity";
         const string Scene = "Assets/L2/Scenes/AruLighting.unity";
         static readonly string[] ScopeNames = { "Character", "Group", "Material" };
-        static readonly string[] Views = { "Original Rendering", "Direct Light Mask", "Form Shadow Mask", "Final Composite" };
+        static readonly string[] Views = { "Original Rendering", "Direct Light Mask", "Form Shadow Mask", "Final Composite", "Cast Shadow Mask", "Shadow Overlap Mask" };
         static readonly string[] Modes = { "Multiply", "Add", "Screen" };
         static readonly string[] Direct = { "_DirectEnabled", "_DirectColor", "_DirectIntensity", "_DirectInfluence", "_DirectOpacity", "_DirectBlend" };
         static readonly string[] Form = { "_FormEnabled", "_FormColor", "_FormIntensity", "_FormThreshold", "_FormSoftness", "_FormInfluence", "_FormOpacity", "_FormBlend" };
-        static readonly string[] Fields = Direct.Concat(Form).ToArray();
+        static readonly string[] Cast = Form.Select(field => field.Replace("_Form", "_Cast")).ToArray();
+        static readonly string[] Fields = Direct.Concat(Form).Concat(Cast).ToArray();
         static readonly Type Picker = typeof(EditorWindow).Assembly.GetType("UnityEditor.ColorPicker");
         static string PresetKey => "ArtisticLighting." + Application.dataPath + ".Preset";
 
         [SerializeField] int scope, group, individual;
-        [SerializeField] bool directOpen = true, formOpen = true, lightOpen;
+        [SerializeField] bool directOpen = true, formOpen = true, castOpen = true, lightOpen;
         [SerializeField] Vector2 scroll;
         readonly LightingGesture gesture = new LightingGesture();
         readonly Dictionary<string, LightingPalette> palettes = new Dictionary<string, LightingPalette>();
@@ -80,8 +82,9 @@ namespace Artistic.L2
         void Refresh()
         {
             var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
-            sun = scene.path == Scene ? RenderSettings.sun : null;
-            var found = scene.path == Scene && scene.isLoaded
+            bool supported = scene.path == Scene || scene.path == CastScene;
+            sun = supported ? RenderSettings.sun : null;
+            var found = supported && scene.isLoaded
                 ? scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<Renderer>(true))
                     .SelectMany(r => r.sharedMaterials).Where(m => m && m.HasProperty("_ArtView")
                         && AssetDatabase.GetAssetPath(m).StartsWith("Assets/L2/Materials/", StringComparison.Ordinal))
@@ -157,7 +160,7 @@ namespace Artistic.L2
             }
             if (targets.Length == 0 || targets.Any(m => !m))
             {
-                EditorGUILayout.HelpBox("Open AruLighting to edit its L2 materials.", MessageType.Info);
+                EditorGUILayout.HelpBox("Open AruLighting or AruCastShadow to edit its L2 materials.", MessageType.Info);
                 return;
             }
             EditorGUI.BeginChangeCheck();
@@ -170,6 +173,8 @@ namespace Artistic.L2
             DrawProperty("_ArtView");
             Layer("Direct Light", Direct, ref directOpen);
             Layer("Form Shadow", Form, ref formOpen);
+            Layer("Cast Shadow", Cast, ref castOpen);
+            if (castOpen) EditorGUILayout.HelpBox("Threshold and Softness remap sampled shadow coverage. Set shadow filtering and bias on the light.", MessageType.None);
             DrawLight();
             using (new EditorGUILayout.HorizontalScope())
             {
@@ -332,7 +337,7 @@ namespace Artistic.L2
 
         void DrawLight()
         {
-            if (!sun || sun.gameObject.scene.path != Scene) return;
+            if (!sun || sun.gameObject.scene != UnityEngine.SceneManagement.SceneManager.GetActiveScene()) return;
             lightOpen = EditorGUILayout.Foldout(lightOpen, "Directional Light", true, EditorStyles.foldoutHeader);
             if (!lightOpen) return;
             void Change(string key, Object owner, Action action)

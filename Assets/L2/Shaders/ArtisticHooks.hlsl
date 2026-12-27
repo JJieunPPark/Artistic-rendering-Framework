@@ -22,5 +22,37 @@ float3 ArtDiffuse(float3 original, float3 albedo, float3 normalWS)
     float3 painted = ComposeLayers(albedo, direct, form, masks * (opacity / ownership));
     return lerp(original, painted, ownership);
 }
-#define BEFORE_RIMSHADE fd.col.rgb = ArtDiffuse(fd.col.rgb, fd.albedo, fd.N);
-#define BEFORE_OUTPUT if (_ArtView == 1 || _ArtView == 2) { float2 artMask = ArtMasksWS(fd.N); fd.col.rgb = (_ArtView == 1 ? artMask.x : artMask.y).xxx; }
+float ArtCastMask(float3 positionWS)
+{
+#if defined(MAIN_LIGHT_CALCULATE_SHADOWS)
+    float visibility = MainLightRealtimeShadow(TransformWorldToShadowCoord(positionWS));
+    float fade = GetMainLightShadowFade(positionWS);
+    return CastCoverage(visibility, _CastThreshold, _CastSoftness) * (1.0 - fade);
+#else
+    return 0.0;
+#endif
+}
+
+float3 ArtComposite(float3 original, float3 albedo, float3 normalWS, float3 positionWS)
+{
+    float3 baseColor = ArtDiffuse(original, albedo, normalWS);
+    if (_ArtView != 3 || _CastEnabled == 0 || _CastOpacity <= 0) return baseColor;
+    float weight = ArtCastMask(positionWS) * _CastOpacity;
+    float3 cast = PaintLayer(albedo, _CastColor.rgb, _CastIntensity, GetMainLight().color, _CastInfluence, _CastBlend);
+    return lerp(baseColor, cast, weight);
+}
+
+float3 ArtDebug(float3 color, float3 normalWS, float3 positionWS)
+{
+    if (_ArtView == 0 || _ArtView == 3) return color;
+    float2 masks = ArtMasksWS(normalWS);
+    if (_ArtView == 1) return masks.xxx;
+    if (_ArtView == 2) return masks.yyy;
+    float cast = ArtCastMask(positionWS);
+    return (_ArtView == 5 ? cast * masks.y : cast).xxx;
+}
+
+// Only take over lilToon's diffuse shadow reception while painting the cast layer.
+#define BEFORE_SHADOW float artAttenuation = fd.attenuation; if (_ArtView == 3 && _CastEnabled > 0 && _CastOpacity > 0) fd.attenuation = 1.0;
+#define BEFORE_RIMSHADE fd.attenuation = artAttenuation; fd.col.rgb = ArtComposite(fd.col.rgb, fd.albedo, fd.N, fd.positionWS);
+#define BEFORE_OUTPUT fd.col.rgb = ArtDebug(fd.col.rgb, fd.N, fd.positionWS);

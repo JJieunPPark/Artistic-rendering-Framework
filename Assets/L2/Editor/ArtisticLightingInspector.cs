@@ -5,6 +5,7 @@ public sealed class ArtisticLightingInspector : ShaderGUI
 {
     bool direct = true;
     bool form = true;
+    bool cast = true;
     bool original;
     readonly lilToon.lilToonInspector toon = new lilToon.lilToonInspector();
 
@@ -26,10 +27,10 @@ public sealed class ArtisticLightingInspector : ShaderGUI
                     Draw(prefix + "Enabled");
                     Draw(prefix + "Color");
                     Draw(prefix + "Intensity");
-                    if (prefix == "_Form")
+                    if (prefix == "_Form" || prefix == "_Cast")
                     {
-                        Draw("_FormThreshold");
-                        Draw("_FormSoftness");
+                        Draw(prefix + "Threshold");
+                        Draw(prefix + "Softness");
                     }
                     Draw(prefix + "Influence");
                     Draw(prefix + "Opacity");
@@ -54,6 +55,7 @@ public sealed class ArtisticLightingInspector : ShaderGUI
         Draw("_ArtView");
         Layer("_Direct", "Direct Light", ref direct);
         Layer("_Form", "Form Shadow", ref form);
+        Layer("_Cast", "Cast Shadow", ref cast);
         original = EditorGUILayout.Foldout(original, "lilToon", true);
         if (original) toon.OnGUI(editor, properties);
     }
