@@ -10,8 +10,6 @@ namespace Artistic.L2
 {
     public sealed class ArtisticLightingWindow : EditorWindow
     {
-        const string CastScene = "Assets/L2/Scenes/AruCastShadow.unity";
-        const string Scene = "Assets/L2/Scenes/AruLighting.unity";
         static readonly string[] ScopeNames = { "Character", "Group", "Material" };
         static readonly string[] Views = { "Original Rendering", "Direct Light Mask", "Form Shadow Mask", "Final Composite", "Cast Shadow Mask", "Shadow Overlap Mask" };
         static readonly string[] Modes = { "Multiply", "Add", "Screen" };
@@ -79,17 +77,24 @@ namespace Artistic.L2
             }
         }
 
+        static bool IsLightingMaterial(Material material)
+        {
+            if (!material || !material.shader || !AssetDatabase.IsMainAsset(material)) return false;
+            var shader = material.shader.name;
+            return (shader == "Artistic/L2/lilToonOpaque" || shader == "Artistic/L2/lilToonCutout")
+                && AssetDatabase.GetAssetPath(material).StartsWith("Assets/", StringComparison.Ordinal);
+        }
+
         void Refresh()
         {
             var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
-            bool supported = scene.path == Scene || scene.path == CastScene;
-            sun = supported ? RenderSettings.sun : null;
-            var found = supported && scene.isLoaded
+            var found = scene.isLoaded
                 ? scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<Renderer>(true))
-                    .SelectMany(r => r.sharedMaterials).Where(m => m && m.HasProperty("_ArtView")
-                        && AssetDatabase.GetAssetPath(m).StartsWith("Assets/L2/Materials/", StringComparison.Ordinal))
+                    .SelectMany(r => r.sharedMaterials)
+                    .Where(IsLightingMaterial)
                     .Distinct().OrderBy(m => m.name, StringComparer.Ordinal).ToArray()
                 : Array.Empty<Material>();
+            sun = found.Length > 0 ? RenderSettings.sun : null;
             if (!all.SequenceEqual(found))
             {
                 Finish();
@@ -160,7 +165,7 @@ namespace Artistic.L2
             }
             if (targets.Length == 0 || targets.Any(m => !m))
             {
-                EditorGUILayout.HelpBox("Open AruLighting or AruCastShadow to edit its L2 materials.", MessageType.Info);
+                EditorGUILayout.HelpBox("Use a LAMPT Opaque or Cutout material from Assets in the active scene.", MessageType.Info);
                 return;
             }
             EditorGUI.BeginChangeCheck();
@@ -168,7 +173,7 @@ namespace Artistic.L2
             if (scope == 1) group = EditorGUILayout.Popup("Group", group, groups);
             if (scope == 2) individual = EditorGUILayout.Popup("Material", individual, names);
             if (EditorGUI.EndChangeCheck()) SelectScope();
-            EditorGUILayout.LabelField($"Aru   ·   {targets.Length} materials", EditorStyles.miniBoldLabel);
+            EditorGUILayout.LabelField($"{targets.Length} materials", EditorStyles.miniBoldLabel);
             scroll = EditorGUILayout.BeginScrollView(scroll);
             DrawProperty("_ArtView");
             Layer("Direct Light", Direct, ref directOpen);

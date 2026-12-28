@@ -1,0 +1,11 @@
+{
+  "name": "com.lampt.artistic-rendering",
+  "displayName": "LAMPT Artistic Rendering",
+  "version": "0.1.0-preview.1",
+  "unity": "6000.6",
+  "description": "Artistic lighting layers for lilToon on the Universal Render Pipeline.",
+  "dependencies": {
+    "com.unity.render-pipelines.universal": "17.6.0",
+    "jp.lilxyzw.liltoon": "2.4.1"
+  }
+}

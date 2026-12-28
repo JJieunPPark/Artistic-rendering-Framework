@@ -13,7 +13,7 @@ public static class L2Review
 
     const string Review = "PhaseL2/Review/";
 
-    static Renderer Body() => Object.FindObjectsByType<SkinnedMeshRenderer>(FindObjectsSortMode.None)
+    static Renderer Body() => Object.FindObjectsByType<SkinnedMeshRenderer>()
         .Single(r => r.sharedMaterials.Length == 29);
 
     public static void Open()

@@ -42,12 +42,12 @@ public sealed class ArtisticLightingInspector : ShaderGUI
 
         EditorGUILayout.LabelField("Artistic Lighting", EditorStyles.boldLabel);
         var sun = RenderSettings.sun;
-        if (sun && !sun.gameObject.activeSelf && sun.gameObject.scene.path == "Assets/L2/Scenes/AruLighting.unity")
+        if (sun && !sun.gameObject.activeSelf && sun.gameObject.scene == UnityEngine.SceneManagement.SceneManager.GetActiveScene())
         {
-            EditorGUILayout.HelpBox("The baseline directional light is inactive. Enable it to preview the masks.", MessageType.Info);
-            if (GUILayout.Button("Enable White Directional Light"))
+            EditorGUILayout.HelpBox("The scene directional light is inactive. Enable it to preview the masks.", MessageType.Info);
+            if (GUILayout.Button("Enable Directional Light"))
             {
-                Undo.RecordObject(sun.gameObject, "Enable White Directional Light");
+                Undo.RecordObject(sun.gameObject, "Enable Directional Light");
                 sun.gameObject.SetActive(true);
                 SceneView.RepaintAll();
             }

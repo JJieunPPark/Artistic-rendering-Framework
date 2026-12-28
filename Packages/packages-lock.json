@@ -1,5 +1,14 @@
 {
   "dependencies": {
+    "com.lampt.artistic-rendering": {
+      "version": "file:com.lampt.artistic-rendering",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.unity.render-pipelines.universal": "17.6.0",
+        "jp.lilxyzw.liltoon": "2.4.1"
+      }
+    },
     "com.unity.2d.sprite": {
       "version": "1.0.0",
       "depth": 1,
