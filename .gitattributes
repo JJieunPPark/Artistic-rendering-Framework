@@ -1,2 +1,3 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+Packages/com.lampt.artistic-rendering/Runtime/**/*.hlsl text eol=lf

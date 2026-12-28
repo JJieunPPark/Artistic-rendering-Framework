@@ -1,0 +1,14 @@
+Shader "Artistic/L2/lilToonOpaque"
+{
+    Properties
+    {
+        lilProperties "Default"
+        lilProperties "DefaultOpaque"
+        lilProperties "Adapters/lilToon/Artistic.lilblock"
+    }
+    lilPassShaderName "Hidden/Artistic/L2/PassOpaque"
+    lilSubShaderTags { "RenderType"="Opaque" "Queue"="Geometry" }
+    lilSubShaderURP "DefaultUsePass"
+    CustomEditor "ArtisticLightingInspector"
+}
+ 

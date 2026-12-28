@@ -1,0 +1,15 @@
+Shader "Hidden/Artistic/L2/PassOpaque"
+{
+    Properties
+    {
+        lilProperties "Default"
+        lilProperties "DefaultOpaque"
+        lilProperties "Adapters/lilToon/Artistic.lilblock"
+    }
+    HLSLINCLUDE
+        #define LIL_RENDER 0
+        #include "Packages/com.lampt.artistic-rendering/Runtime/Adapters/lilToon/LightingInput.hlsl"
+    ENDHLSL
+    lilSubShaderInsert "ArtisticHooks.hlsl"
+    lilSubShaderURP "Default"
+}

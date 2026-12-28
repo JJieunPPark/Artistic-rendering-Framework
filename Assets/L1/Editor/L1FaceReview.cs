@@ -27,7 +27,7 @@ public static class L1FaceReview
         face.SetColor("_ShadowColor",new Color(0.89f,0.82f,0.80f,1));
         face.SetColor("_Shadow2ndColor",Color.clear);
         AssetDatabase.CreateAsset(face,MaterialFile);
-        var body = UnityEngine.Object.FindObjectsByType<SkinnedMeshRenderer>(FindObjectsSortMode.None)
+        var body = UnityEngine.Object.FindObjectsByType<SkinnedMeshRenderer>()
             .Single(r => r.sharedMaterials.Contains(original));
         var slots = body.sharedMaterials;
         int index = Array.IndexOf(slots,original);
@@ -46,7 +46,7 @@ public static class L1FaceReview
         var scene = EditorSceneManager.OpenScene(SceneFile);
         var original = AssetDatabase.LoadAssetAtPath<Material>("Assets/L0/Hiyori/Materials/顔.mat");
         var face = AssetDatabase.LoadAssetAtPath<Material>(MaterialFile);
-        var body = UnityEngine.Object.FindObjectsByType<SkinnedMeshRenderer>(FindObjectsSortMode.None)
+        var body = UnityEngine.Object.FindObjectsByType<SkinnedMeshRenderer>()
             .Single(r => r.sharedMaterials.Contains(face));
         var slots = body.sharedMaterials;
         int index = Array.IndexOf(slots,face);
