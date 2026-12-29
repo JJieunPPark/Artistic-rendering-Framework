@@ -1,6 +1,4 @@
-# LAMPT Artistic Rendering
-
-**Art beyond technology. Technology for artistic expression.**
+# Artistic Rendering<img width="1911" height="1028" alt="스크린샷 2026-12-28 155358" src="https://github.com/user-attachments/assets/dbdb46ec-b53c-43a3-b19d-3836ba9c4ca9" />
 
 An experimental cross-engine non-photorealistic rendering (NPR) framework focused on real-time, illustration-driven 3D rendering.
 Developed by **LAMPT Technologies**, a division of LAMPT Studio.
