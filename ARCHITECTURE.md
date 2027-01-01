@@ -90,6 +90,47 @@ Editor/
 - 기존 렌더링과의 호환성
 - 아티스트 중심의 표현 제어
 
+## P2-2 HLSL Core 컴파일 검증
+
+- LAMPT_UnrealTest의 `Plugins/LAMPTArtisticRendering`에 Runtime 모듈(PostConfigInit)과 가드가 있는 `Shaders/LAMPT.ush`를 둔다. Custom 노드가 참조하는 `/Project/LAMPT`를 플러그인 Shaders에 매핑한다. 이 경로는 내장 /Project 매핑으로도 동일 에셋을 격리 시험할 수 있도록 선택했다.
+- 개발 시 에디터와 Cook 프로세스에 `LAMPT_CORE_DIR`을 Unity의 `Packages/com.lampt.artistic-rendering/Runtime/Core` 절대 경로로 전달한다. 모듈은 이를 `/ThirdParty/LAMPTCore`에 매핑한다. 래퍼는 LayerLighting.hlsl 하나만 포함하고 하위 두 파일은 원본 상대 경로로 해석한다.
+- 소스 배포 시 동일 리비전의 세 .hlsl을 빌드 단계에서 플러그인 `ThirdParty/LAMPTCore`에 포함하고 해시와 배포 목록을 확인한다. 환경변수가 없을 때만 이 경로를 쓴다. 별도 편집본은 두지 않는다. Cook된 게임은 런타임 소스 매핑을 생략한다. 배포 패키지 검증은 P2-7로 남긴다.
+
+### 고정 입력 시험
+
+`/Game/LAMPT/M_LAMPT_CoreCheck`는 Unlit의 Emissive에 Custom Float3를 연결한다. Include File Paths는 `/Project/LAMPT/LAMPT.ush`다. 9개 함수를 직접 호출하고 하위 함수로 재계산한 diffuse와 mask의 절대 오차를 결과에 더한다.
+
+- N=(0,0,1), L=(1,0,0), threshold=0, softness=0.25 → Direct=0, Form=0.5. 백색광, albedo=(0.25,0.5,0.75), Direct/Form 강도 1/0.5, 곱셈 모드와 불투명도 1 → diffuse=0.75×albedo.
+- 합성 시험용 visibility=0.5, threshold=0.5, softness=0.25, fade=0.5 → coverage=0.5, mask=0.25. Direct 설정 재사용 시 합성색=0.8125×albedo, overlap preview=0.125. 예상 RGB=(0.328125, 0.53125, 0.734375).
+- 임시 프로젝트에서 원본 include만 펼쳐 같은 가상 경로에 둔 .ush로 시험했다. UE 내장 DXC(ps_6_6, HLSL 2021)의 동일 노드 코드 DXIL 출력 상수는 예상값과 일치했다. GPU 픽셀 판독과 Unity 실행 비교는 미검증이다.
+- 격리 프로젝트 UE 5.9.0 DX12 SM6 에디터 재컴파일 통과(오류·경고 0). Windows Cook은 Entry 맵과 /Game/LAMPT 포함 조건에서 성공했다. SM5·SM6 ShaderAssetInfo 양쪽에 테스트 에셋을 확인했다. 오류 0건, 호스트 이름 조회 경고 2건이다.
+- LAMPT_UnrealTest에서 UBT가 Windows SDK 10.0.22621.0을 찾지 못해 C++ 컴파일 전에 중단됐다. 프로젝트 실행을 위해 .uproject의 모듈 플러그인은 비활성 상태다. 이 상태에서는 테스트 노드의 include가 해석되지 않는다. Win64 C++ 도구와 SDK 준비 후 LAMPT_CORE_DIR 설정, 플러그인 활성화, 에디터 빌드, 외부 매핑과 상대 include 확인, 해당 머티리얼을 명시한 Windows Cook 순으로 검증해야 한다. 이 통합 경로는 미검증이다.
+
+## P2-1 Unreal Engine 5.9 호환성 분석
+
+LAMPT_UnrealTest의 .uproject는 5.9이며 설치 엔진은 5.9.0(CL 61469031)이다. DefaultEngine.ini는 DX12, VSM 활성화, 정적 조명 비활성화를 지정한다. Substrate 값은 중복되어 실제 적용값은 미확인이다. 아래는 데스크톱 Deferred 불투명 표면을 가정한 정적 분석이다. 프로젝트에 모듈이나 머티리얼을 추가하지 않았다.
+
+### Core 공유와 Custom 노드
+
+- UPM의 `Packages/com.lampt.artistic-rendering/Runtime/Core`를 단일 원본으로 유지한다. 세 파일의 함수 9개와 ArtLayerParams는 기본 HLSL 타입·내장 함수만 사용한다. LayerLighting.hlsl이 나머지 두 파일을 상대 경로로 포함한다. Unity 진입점과 엔진별 Adapter는 공유 대상에서 제외한다.
+- 제안 구조는 프로젝트 플러그인 LAMPT의 Runtime 모듈(PostConfigInit)과 `Shaders/Private/LAMPT.ush`다. StartupModule에서 Projects의 IPluginManager로 플러그인 위치를 구하고 RenderCore의 AddShaderSourceDirectoryMapping으로 `/Plugin/LAMPT` → Shaders를 등록한다. 기존 매핑과 충돌하지 않도록 확인한다. 현재 .uproject에 프로젝트 C++ 모듈은 없으며 소스 플러그인은 별도 빌드가 필요하다.
+- UE 5.9의 `RenderCore/Private/ShaderCore.cpp`에서 CheckVirtualShaderFilePath는 일반 경로에 .ush/.usf만 허용하며 `/ThirdParty/` 아래는 확장자 제한을 면제한다. 따라서 별도 가상 루트 `/ThirdParty/LAMPTCore`를 설정으로 받은 실제 Core 디렉터리에 매핑하고, 위 .ush에서 `#include "/ThirdParty/LAMPTCore/LayerLighting.hlsl"`을 한 번만 수행하는 방안을 우선 검증한다. Core 자체에 중복 포함 방지가 없어 래퍼에 가드를 둔다.
+- 에디터와 Cook 머신 모두 같은 버전의 원본 경로가 필요하다. 외부 경로 사용이 어려우면 빌드 전에 동일 리비전에서 .ush 사본 세 개를 생성하고 상대 include 확장자만 변환한다. 사본은 직접 편집하지 않고 원본 해시로 동기화를 검사한다. Cook 완료 후 런타임 매핑에 의존하지 않는다.
+- [Custom 노드](https://dev.epicgames.com/documentation/en-us/unreal-engine/custom-material-expressions-in-unreal-engine)의 Include File Paths에 `/Plugin/LAMPT/Private/LAMPT.ush`를 지정한다. HLSLMaterialTranslator.cpp는 함수 정의 전에 include를 삽입하며 MaterialExpressionsToMIR.cpp도 include 목록을 전달한다. Code에는 호출문만 둔다. 예를 들어 Float2 출력에 `return ArtSurfaceMasks(N, L, Threshold, Softness);`를 사용한다. 합성용 구조체는 래퍼에서 핀 값으로 구성한다. 실제 노드 컴파일과 Cook은 미검증이다.
+
+### 레이어별 데이터와 엔진 수정 없는 범위
+
+| 대상 | Unreal Adapter 입력과 한계 |
+|---|---|
+| Direct / Form | PixelNormalWS와 선택한 Directional Light의 단위 방향(광선 진행 방향의 반대)을 같은 월드 공간에서 전달한다. Blueprint 또는 C++에서 방향과 선형 RGB·강도를 Material Parameter Collection으로 갱신한다. Core는 N만 정규화한다. ArtSurfaceMasks의 x는 Direct, y는 Form이며 둘 다 차폐 전 값이다. 광도 단위와 노출에 맞춘 key RGB 변환은 별도 검증한다. |
+| 색 합성 | 텍스처 albedo와 명시적 original, 레이어 설정을 ArtDiffuseColor에 전달한다. Unlit → Emissive로 결과를 확인할 수 있다. 첫 시험은 original에 albedo를 사용한다. Deferred Base Pass에서 최종 조명색을 읽을 수 없어 레이어를 끄거나 부분 적용할 때 lilToon 원색 복원과 차이가 난다. Lit의 Base Color로 보내면 엔진 조명이 다시 적용된다. |
+| Cast | 광원별 필터링된 visibility(1은 완전 노출), 거리 fade(1은 효과 제거)를 ArtCastCoverage에 전달한다. ArtCastColor는 enabled를 검사하지 않으므로 꺼짐·미지원 시 Adapter에서 합성을 건너뛴다. 시험용 마스크 텍스처로 합성만 검증할 수 있다. |
+| 실제 차폐 | `DeferredLightPixelShaders.usf`의 GetLightAttenuationFromShadow는 조명 패스에서 VSM 마스크 또는 화면 감쇠를 읽는다. 일반 표면 Custom 노드에는 이 리소스와 주광원별 가시도가 제공되지 않는다. VSM 활성화나 디렉터리 매핑만으로 접근할 수 없다. |
+
+엔진 수정 없이 동적 Cast가 필요하면 별도 광원 시점 깊이 Render Target과 월드 위치의 광원 공간 투영으로 자체 가시도를 구하는 방안을 검토한다. 추가 렌더 비용, 깊이 기준, bias, 필터링과 범위 밖 처리가 필요하며 엔진 VSM과 일치하지 않는다. 기존 VSM 재사용이나 기본 조명 단계 교체는 별도 렌더러 연동 검토가 필요하다.
+
+다음 검증은 고정 N·L과 임계값으로 Unity 마스크 대조 → 복수 노드 중복 포함 및 하위 파일 변경 시 재컴파일 확인 → DX12 Cook → 실제 광원 연결 순으로 진행한다. Cast는 0/1 가시도와 fade 경계부터 독립 검증한다.
+
 ## R4 Unity / URP / lilToon Adapter
 
 `Runtime/ArtisticHooks.hlsl`은 Core → URP 조회 함수 → lilToon 훅 순으로 파일을 포함한다. 호출 방향은 lilToon 훅에서 URP와 Core로만 향한다. URP 조회 함수는 Core나 lilToon을 호출하지 않고 Core는 자체 상대 경로만 포함한다.

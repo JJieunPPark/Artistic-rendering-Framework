@@ -21,3 +21,4 @@ _CastSoftness ("Softness", Range(0,0.5)) = 0.5
 _CastInfluence ("Light Influence", Range(0,1)) = 0
 _CastOpacity ("Opacity", Range(0,1)) = 1
 [Enum(Multiply,0,Add,1,Screen,2)] _CastBlend ("Blend Mode", Float) = 0
+[ToggleUI] _ASEEnabled ("Anisotropic Shadow Erosion", Float) = 0
