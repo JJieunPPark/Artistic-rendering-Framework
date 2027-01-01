@@ -55,6 +55,7 @@ public sealed class ArtisticLightingInspector : ShaderGUI
         Draw("_ArtView");
         Layer("_Direct", "Direct Light", ref direct);
         Layer("_Form", "Form Shadow", ref form);
+        Draw("_ASEEnabled");
         Layer("_Cast", "Cast Shadow", ref cast);
         original = EditorGUILayout.Foldout(original, "lilToon", true);
         if (original) toon.OnGUI(editor, properties);

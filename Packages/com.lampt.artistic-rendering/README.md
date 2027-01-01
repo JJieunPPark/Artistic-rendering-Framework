@@ -2,6 +2,14 @@
 
 Unity URP에서 lilToon의 Direct Light, Form Shadow, Cast Shadow 레이어를 편집하는 임베디드 UPM 패키지다.
 
+## Anisotropic Shadow Erosion (ASE) v0.1 프로토타입
+
+재질 Inspector에서 **Anisotropic Shadow Erosion**을 켜면 Form Shadow의 일부가 결 방향에 따라 옅어진다. 기본값은 꺼짐이다. Form Shadow 뷰에서 토글 전후를 비교할 수 있다.
+
+lilToon 어댑터는 월드 위치와 UV0의 화면 미분으로 V축 방향을 구한다. UV가 퇴화하거나 접선이 너무 짧으면 기존 마스크를 유지한다. Core는 UV0의 U값으로 만든 가상 요철과 광원·시선의 하프 벡터로 이방성 분포를 계산해 Form 마스크를 줄인다. Direct와 Cast 마스크는 그대로 유지하며, 겹침 뷰에는 변경된 Form 마스크가 반영된다.
+
+Unity DX12에서 셰이더 컴파일과 활성화를 확인했다. 시각적 품질, 카메라 의존성 및 GPU 성능은 아직 검증하지 않았다.
+
 ## P1-1 외부 프로젝트 설치 가이드
 
 대상은 LAMPT Artistic Rendering 0.1.0-preview.1이다. 기존 프로젝트 복사본에서 **Embedded** 설치를 검증했다. 다른 프로젝트에서의 설치와 외부 폴더를 연결하는 **Local** 방식은 아직 실측하지 않았다.

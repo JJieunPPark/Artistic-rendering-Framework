@@ -1,6 +1,6 @@
 # Development Progress
 
-Last Updated: 2026-12-28
+Last Updated: 2027-01-01
 
 ## Environment
 
@@ -21,6 +21,8 @@ Last Updated: 2026-12-28
 - [x] R3 엔진 독립 HLSL Core 분리 — [LayerLighting.hlsl 계산부와 Hooks 경계](ARCHITECTURE.md#r3-엔진-독립-hlsl-core)
 - [x] R4 [Unity / URP / lilToon Adapter 분리](ARCHITECTURE.md#r4-unity--urp--liltoon-adapter) — 기존 진입점 및 Core 유지
 - [x] P1 [LAMPT Artistic Rendering 0.1.0-preview.1](Packages/com.lampt.artistic-rendering/README.md) 임베디드 UPM 패키지화
+- [x] ASE v0.1 — 재질별 토글과 Form Shadow 이방성 침식 구현. Unity DX12 셰이더 컴파일 및 활성화 확인.
+- [ ] ASE 시각적 품질, 카메라 의존성, GPU 성능 검증
 
 ## Current Features
 
